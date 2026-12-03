@@ -18,11 +18,19 @@ TIPS: (1) Cold water, not milk, steams the eggs fluffy. (2) Pull at 90 seconds; 
 
 
 def main():
+    if not 1 <= len(RECIPE) <= 1000:
+        raise ValueError(
+            f"recipe must be 1-1000 characters, got {len(RECIPE)}"
+        )
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
+    # Write atomically: a crash mid-write must never leave a
+    # partial entry.txt behind for the gate to read.
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
         f.write(RECIPE)
+    os.replace(tmp_path, path)
     print(f"wrote {path} ({len(RECIPE)} characters)")
 
 
